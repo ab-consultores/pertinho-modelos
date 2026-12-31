@@ -102,6 +102,8 @@ body.so-site .mostrar{display:inline-flex}
   var bo=document.getElementById('ocultar'),bm=document.getElementById('mostrar');
   bo.addEventListener('click',function(){document.body.classList.add('so-site');bm.focus()});
   bm.addEventListener('click',function(){document.body.classList.remove('so-site');bo.focus()});
+  /* Na vitrine pública (servidor do Pertinho) a linha de teste não aparece; ?teste=1 mostra. */
+  if(/(^|\.)blzn\.com\.br$/.test(location.hostname)&&!/[?&]teste=1/.test(location.search)){var lt=document.querySelector('.teste');if(lt)lt.style.display='none'}
   paleta();ir();
   /* Abre na página de cima os links que os modelos repassam (só Google Maps, WhatsApp e Instagram). */
   window.addEventListener('message',function(ev){
