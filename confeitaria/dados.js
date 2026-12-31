@@ -1,7 +1,7 @@
 /* Cadastros fictícios de uma confeitaria. Os três layouts leem só isto: é o que o robô já coleta do cliente. */
 window.PERTINHO = (function () {
   /* O RAMO. Tudo o que fala do ramo fica aqui: ao levar os layouts a outro ramo, troque esta linha, os cadastros abaixo e as fotos. Nenhum HTML precisa mudar. */
-  var ramo = { sigla: 'CON', nome: 'Confeitaria', doRamo: 'da confeitaria', meu: 'a minha confeitaria', chamar: 'Fazer encomenda', chamarCurto: 'Encomendar', tabela: 'Cardápio e preços', ver: 'Ver o que encomendar e preços', menu: 'Preços', rotTabela: 'Tabela completa', /* quando TUDO é sob orçamento, vale a chave com "Sem" no fim */ tabelaSem: 'Serviços', verSem: 'Ver serviços', menuSem: 'Serviços', rotTabelaSem: 'Lista completa', chamarSem: 'Pedir orçamento', chamarCurtoSem: 'Orçamento', semPreco: 'Sob orçamento', avisoPreco: 'Valores de referência. O preço final é confirmado no orçamento.', itens: 'itens', fim: { camadas: 'Vamos combinar?', caderno: 'Anota aí.', vitrine: 'Falta você.' } };
+  var ramo = { zapPedido: 'fazer uma encomenda', sigla: 'CON', nome: 'Confeitaria', doRamo: 'da confeitaria', meu: 'a minha confeitaria', chamar: 'Fazer encomenda', chamarCurto: 'Encomendar', tabela: 'Cardápio e preços', ver: 'Ver o que encomendar e preços', menu: 'Preços', rotTabela: 'Tabela completa', /* quando TUDO é sob orçamento, vale a chave com "Sem" no fim */ tabelaSem: 'Serviços', verSem: 'Ver serviços', menuSem: 'Serviços', rotTabelaSem: 'Lista completa', chamarSem: 'Pedir orçamento', chamarCurtoSem: 'Orçamento', semPreco: 'Sob orçamento', avisoPreco: 'Valores de referência. O preço final é confirmado no orçamento.', itens: 'itens', fim: { camadas: 'Vamos combinar?', caderno: 'Anota aí.', vitrine: 'Falta você.' } };
   /* OS LAYOUTS desta pasta. A barra de apresentação monta os botões a partir daqui: arq é o nome do arquivo .html, sigla entra no código do modelo. */
   var layouts = [{ arq: 'camadas', nome: 'Camadas', sigla: 'CAM' }, { arq: 'caderno', nome: 'Caderno', sigla: 'CAD' }, { arq: 'vitrine', nome: 'Vitrine', sigla: 'VIT' }];
   /* Em confeitaria por encomenda, "endereco" é o de retirada. */
@@ -226,5 +226,211 @@ window.PERTINHO = (function () {
     var id = l.getAttribute('href').slice(1), alvo = id && document.getElementById(id);
     if (alvo) alvo.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else window.scrollTo(0, 0);
   });
+  /* CLIENTE:INICIO — trecho idêntico nas dez pastas. NÃO edite aqui: edite site/_fonte/cliente.js e rode aplicar.py.
+     Só age quando o servidor define window.PERTINHO_CLIENTE (site real). Sem ele, a demonstração não muda em nada. */
+  if (window.PERTINHO_CLIENTE) (function () {
+    var D = window.PERTINHO_CLIENTE, S = D.site || {}, dentista = ramo.sigla === 'DEN', tituloServidor = document.title;
+    function txt(v) { return v == null || typeof v === 'object' ? '' : String(v).replace(/\s+/g, ' ').trim(); }
+    function lista(v) { return Array.isArray(v) ? v : []; }
+    function textos(v) { return lista(v).map(txt).filter(Boolean); }
+    /* "50", "50,00", "R$ 50", "1200", "R$ 1.200,50" viram número; o resto vale como "não informado". */
+    function numero(v) {
+      var s = txt(v).replace(/^R\$/i, '').replace(/\s/g, '').replace(/,-+$/, '');
+      if (/^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(s)) s = s.replace(/\./g, '').replace(',', '.');
+      else if (/^\d+([.,]\d{1,2})?$/.test(s)) s = s.replace(',', '.');
+      else return 0;
+      return Number(s);
+    }
+    function reais(n) { var c = n % 1 ? n.toFixed(2).split('.') : [String(n)]; return 'R$ ' + c[0].replace(/\B(?=(\d{3})+$)/g, '.') + (c[1] ? ',' + c[1] : ''); }
+    function servico(x) {
+      x = x || {};
+      var nome = txt(x.nome), det = txt(x.detalhe), varia = txt(x.varia), p = null;
+      if (dentista) return [nome, /R\$/.test(det) ? '' : det, null, ''];   /* dentista não anuncia preço */
+      var de = numero(x.preco_de), ate = numero(x.preco_ate), fixo = numero(x.preco);
+      if (x.sob_orcamento !== true && x.sob_orcamento !== 'true') {
+        if (de && ate) p = de === ate ? reais(de) : { de: reais(Math.min(de, ate)), ate: reais(Math.max(de, ate)) };
+        else if (de) p = { de: reais(de) };
+        else if (fixo) p = reais(fixo);
+        else {
+          var porte = [numero(x.preco_pequeno), numero(x.preco_medio), numero(x.preco_grande)].filter(Boolean);
+          if (porte.length) {
+            var min = Math.min.apply(null, porte), max = Math.max.apply(null, porte);
+            p = min === max ? reais(min) : { de: reais(min), ate: reais(max) };
+            if (!varia) varia = 'conforme o porte';
+          }
+        }
+      }
+      return [nome, det, p, varia];
+    }
+    /* dentista: texto livre que traga valor em reais fica de fora */
+    function semValor(v) { var t = txt(v); return dentista && /R\$/.test(t) ? '' : t; }
+    var fotos = lista(D.fotos).filter(function (f) { return f && txt(f.url); });
+    var lg = fotos.filter(function (f) { return f.uso === 'logo'; })[0];
+    var bairro = txt(S.bairro), cidade = txt(S.cidade), rua = txt(S.endereco);
+    var resp = S.responsavel && typeof S.responsavel === 'object' ? S.responsavel : { nome: S.responsavel, cro: S.registro };
+    var zapNum = (txt(S.whatsapp) || txt(D.zap)).replace(/\D/g, '');
+    if (zapNum.length === 10 || zapNum.length === 11) zapNum = '55' + zapNum;
+    var C = {
+      nome: txt(S.nome_negocio),
+      bairro: bairro || cidade,   /* só para os rótulos; o endereço usa o bairro de verdade */
+      frase: semValor(S.frase), apoio: semValor(S.descricao),
+      servicos: lista(S.servicos).map(servico).filter(function (s) { return s[0]; }),
+      diferenciais: textos(S.diferenciais).filter(function (d) { return !(dentista && /R\$/.test(d)); }).slice(0, 4),
+      horas: lista(S.horarios).map(function (h) { return [txt(h && h.dias), txt(h && h.horario)]; }).filter(function (h) { return h[0] || h[1]; }),
+      endereco: rua ? [rua, bairro, cidade].filter(Boolean) : [],
+      bairros: rua ? [] : textos(S.bairros), cidade: cidade,
+      logo: lg ? txt(lg.url) : '',
+      fotos: fotos.filter(function (f) { return f.uso === 'foto'; }).slice(0, 12).map(function (f) { return { arq: txt(f.url), legenda: semValor(f.descricao) }; }),
+      instagram: txt(S.instagram).replace(/^(https?:\/\/)?(www\.)?instagram\.com\//i, '').replace(/^@/, '').split(/[\/?#]/)[0],
+      whatsapp: zapNum,
+      responsavel: { nome: txt(resp.nome), cro: txt(resp.cro) }
+    };
+    var idx = D.paleta >= 0 && D.paleta % 1 === 0 ? Number(D.paleta) : 0;
+    var semDemo = typeof soOrcamento === 'function';
+    function wa(msg) { return 'https://wa.me/' + zapNum + '?text=' + encodeURIComponent(msg); }
+    function fora(a) { a.target = '_blank'; a.rel = 'noopener'; }
+
+    /* ----- troca das funções da demonstração pelas do site real ----- */
+    casa = function () { return C; };
+    partes = function () { return ['', idx]; };
+    pintar = function (layout) { var l = paletas[layout] || [], p = l[idx] || l[0]; if (p) for (var k in p.vars) document.documentElement.style.setProperty(k, p.vars[k]); };
+    notaZap = function () { return ''; };
+    if (typeof pedir === 'function') pedir = function (s) {
+      estilo(); var a = el('a', 'pedir', 'Pedir orçamento');
+      if (zapNum) { a.href = wa('Quero um orçamento de ' + s[0] + '.'); fora(a); } else a.href = '#agendar';
+      a.setAttribute('aria-label', 'Pedir orçamento de ' + s[0]); return a;
+    };
+    if (dentista) tecnico = function () { var r = C.responsavel; return [r.nome && 'Responsável técnico: ' + r.nome, r.cro && (r.nome ? r.cro : 'Registro: ' + r.cro)].filter(Boolean).join(' · '); };
+    function ponto() { return C.endereco.length > 0; }
+    function onde() { return ponto() ? C.endereco.join(', ') : C.bairros.join(' · ') + (C.bairros.length && C.cidade ? ', ' + C.cidade : ''); }
+    var rotOnde = ponto() ? 'Onde fica' : 'Onde atendo';
+    if (typeof temPonto === 'function') { temPonto = ponto; lugar = onde; rotuloLocal = function () { return rotOnde; }; }
+    local = function (alvo, rotulo) {
+      if (!alvo) return;
+      if (!onde()) { alvo.hidden = true; alvo.style.display = 'none'; return; }
+      alvo.appendChild(el('p', rotulo, rotOnde)); alvo.appendChild(el('p', 'end', onde()));
+      if (ponto()) { var a = el('a', 'btn alt', 'Como chegar'); a.href = mapa(C); alvo.appendChild(a); }
+    };
+    var blocosDemo = blocos;
+    blocos = function (c) {
+      var b = blocosDemo(c).filter(function (bl) {
+        if (bl.id === 'servicos') return c.servicos.length > 0;
+        if (bl.id !== 'onde') return true;
+        bl.linhas = c.horas.slice(0, 2); if (onde()) bl.linhas.push([onde()]);
+        if (!ponto()) {
+          bl.rotulo = c.bairros.length ? 'Onde e quando' : 'Horários';
+          bl.titulo = c.bairros.length ? 'A gente vai até você.' : 'Quando atendemos.';
+          bl.mais = c.bairros.length ? ['Ver onde atendo', '#local'] : null;
+        }
+        return bl.linhas.length > 0;
+      });
+      /* os layouts precisam de ao menos um bloco */
+      if (!b.length) b.push({ id: 'onde', rotulo: 'Contato', titulo: 'Fale com a gente.', linhas: [], mais: null });
+      return b;
+    };
+    /* Todo lugar com foto de banco leva "Foto ilustrativa", mesmo quando o cliente não mandou nenhuma foto. */
+    var temBanco = false, albumDemo = album;
+    album = function (c, banco) { var A = albumDemo(c, banco); A.temCliente = true; if (A.lugares.some(function (l) { return !l.cliente; })) temBanco = true; return A; };
+    var rodapeAlvo = null;
+    rodape = function (alvo) { rodapeAlvo = alvo; };
+    /* Nome comprido: quebra em linhas antes de encolher demais. */
+    caber = function (e) {
+      function f() {
+        e.style.fontSize = ''; e.style.whiteSpace = ''; e.style.transform = ''; e.style.lineHeight = ''; e.style.paddingTop = '';
+        if (!e.clientWidth || e.scrollWidth <= e.clientWidth) return;
+        var fs = parseFloat(getComputedStyle(e).fontSize), r = e.clientWidth / e.scrollWidth; e.style.transform = 'none';
+        if (C.nome.length <= 14 || C.nome.indexOf(' ') < 0) { e.style.fontSize = (fs * r * .98) + 'px'; return; }
+        e.style.whiteSpace = 'normal'; e.style.lineHeight = '1.02'; e.style.paddingTop = '.3em'; var n = fs * Math.min(1, r * 2.2); e.style.fontSize = n + 'px';
+        while (e.scrollWidth > e.clientWidth && n > 12) { n *= .94; e.style.fontSize = n + 'px'; }
+      }
+      f(); window.addEventListener('resize', f); if (document.fonts && document.fonts.ready) document.fonts.ready.then(f);
+    };
+
+    /* ----- acabamento, depois que o layout montou a página ----- */
+    function todos(sel) { return [].slice.call(document.querySelectorAll(sel)); }
+    function sai(e) { if (e && e.parentNode) e.parentNode.removeChild(e); }
+    function vazio(e) { return !e.children.length && !e.textContent.trim(); }
+    function norma(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+    function trocarTextos(fn) {
+      var w = document.createTreeWalker(document.body, 4), n, l = [];
+      while ((n = w.nextNode())) if (!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) l.push(n);
+      l.forEach(function (t) { var v = fn(t.nodeValue, t); if (v !== t.nodeValue) t.nodeValue = v; });
+    }
+    function acabar() {
+      var st = el('style'); st.textContent = '.marca,.marca>span{min-width:0;overflow-wrap:anywhere}h2,.servico,.det,.end,figcaption{overflow-wrap:break-word}h1,.etiqueta,.rot,.olho,.rubrica,.passo{overflow-wrap:anywhere}.fala,.caixa,.lead,.tabela>*,.precos,.precos li{min-width:0}.linhas li>span,.precos .txt{min-width:0}.linhas li>span{overflow-wrap:anywhere}.precos .servico{overflow-wrap:break-word;hyphens:auto}.nome-longo .marca{letter-spacing:.04em!important;line-height:1.2}.nome-longo .topo .marca{font-size:13px!important}.marca-banco{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;white-space:nowrap;background:#fff;color:#141414;border:1px solid #141414;border-radius:999px;padding:2px 9px;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:0;text-transform:none}.mural figcaption small{display:inline!important}.assinatura{margin:8px 0 0}.assinatura a{display:inline-block;padding:6px 0;opacity:.85}.rodape .nome-rodape{margin:0 0 4px;font-weight:700}';
+      document.head.appendChild(st);
+      var botao = 'Oi! Vi o site e quero ' + (!dentista && semDemo && soOrcamento(C) ? 'pedir um orçamento' : ramo.zapPedido) + '.';
+      if (zapNum) todos('a[href="#agendar"]').forEach(function (a) { a.href = wa(botao); fora(a); });
+      var tabela = document.querySelector('ul.precos');
+      if (tabela && !C.servicos.length) { var s = tabela.closest('section'); if (s) s.style.display = 'none'; }
+      todos('p,span,small').forEach(function (p) { if (!p.children.length && p.textContent.trim() === 'Valores de exemplo.') sai(p); });
+      todos('p.nota,#fimNota').forEach(function (p) { if (vazio(p)) sai(p); });
+      if (dentista) {
+        var r = C.responsavel;
+        todos('.tecnico').forEach(function (e) { if (!e.textContent.trim()) sai(e); });
+        todos('.quem').forEach(function (e) { if (!r.nome && !r.cro) return sai(e); [].slice.call(e.children).forEach(function (f) { if (vazio(f)) sai(f); }); if (!r.nome) e.firstChild.textContent = 'Registro'; });
+      }
+      todos('.campo').forEach(function (e) { var r = e.querySelector('.rot'); if (r && e.textContent === r.textContent) sai(e); });
+      var grande = todos('#nome,.nome,.gigante').some(function (e) { return e.textContent.trim(); });
+      todos('h1').forEach(function (h) { if (vazio(h)) { if (grande) sai(h); else h.textContent = C.nome; } });
+      todos('h2,h3,p,figcaption,strong,.selo,#selo,#legenda').forEach(function (e) { if (vazio(e) && !(e.hidden && e.matches('.marcacao')) && (!e.id || e.id === 'selo' || e.id === 'legenda')) sai(e);   /* com id, o layout pode preencher depois */ });
+      todos('ul.linhas').forEach(function (u) { if (!u.children.length) sai(u); });
+      todos('a[href^="#"]').forEach(function (a) {
+        var id = a.getAttribute('href').slice(1); if (!id || id === 'agendar') return;
+        var t = document.getElementById(id);
+        if (!t || t.hidden || getComputedStyle(t).display === 'none') { var pai = a.parentNode; sai(a); if (pai.nodeName === 'LI' && vazio(pai)) sai(pai); }
+        else if (id === 'local' && a.textContent === 'Onde fica') a.textContent = rotOnde;
+      });
+      if (!C.bairro) trocarTextos(function (v) { return v.replace(/\s*·\s*$/, ''); });
+      /* "Barbearia Barbearia do Centro": se o nome já começa com o ramo, o layout não repete o ramo. */
+      var primeira = norma(ramo.nome).split(' ')[0];
+      if (norma(C.nome).indexOf(primeira) === 0) {
+        trocarTextos(function (v) { return v.split(ramo.nome + ' ' + C.nome).join(C.nome); });
+        todos('.marca small').forEach(sai);
+      }
+      /* Faixa que corre: com pouco serviço, repete até cobrir a tela (sempre em dobro, para o laço não saltar). */
+      var fita = document.getElementById('fita');
+      if (fita) {
+        if (!C.servicos.length) fita.parentNode.style.display = 'none';
+        else for (var k = 0; k < 4 && fita.scrollWidth < 2 * Math.max(window.innerWidth, 1366); k++) todos('#fita>*').forEach(function (e) { fita.appendChild(e.cloneNode(true)); });
+      }
+      /* Toda foto de banco que o layout deixou sem marca ganha "Foto ilustrativa" (quadros que trocam de foto já têm legenda própria). */
+      var doDono = [C.logo].concat(C.fotos.map(function (f) { return f.arq; }));
+      todos('img').forEach(function (i) {
+        var u = i.getAttribute('src'), caixa = i.parentElement;
+        if (!u || doDono.indexOf(u) >= 0 || !caixa || caixa.querySelectorAll('img').length !== 1 || i.closest('.cenas,#cenas,.letreiro')) return;
+        for (var e = caixa, k = 0; e && k < 3 && e.querySelectorAll('img').length === 1; e = e.parentElement, k++) if (/Foto ilustrativa/i.test(e.innerText || e.textContent)) return;   /* só conta a marca que aparece */
+        if (getComputedStyle(caixa).position === 'static') caixa.style.position = 'relative';
+        caixa.appendChild(el('span', 'marca-banco', 'Foto ilustrativa'));
+      });
+      if (rodapeAlvo) {
+        var guarda = [].slice.call(rodapeAlvo.querySelectorAll('.tecnico'));
+        rodapeAlvo.textContent = '';
+        guarda.forEach(function (e) { rodapeAlvo.appendChild(e); });
+        rodapeAlvo.appendChild(el('p', 'nome-rodape', C.nome));
+        /* A frase sobre fotos de banco só aparece quando há alguma à vista (a tela estreita esconde quadros em alguns layouts). */
+        var aviso = el('p', 'aviso-banco', 'As fotos marcadas como “Foto ilustrativa” são de banco de imagens.'); rodapeAlvo.appendChild(aviso);
+        var verBanco = function () {
+          aviso.hidden = !((temBanco && document.querySelector('.cenas')) || todos('img').some(function (i) { var u = i.getAttribute('src'); return u && doDono.indexOf(u) < 0 && !i.closest('.cenas') && i.getClientRects().length > 0; }));
+        };
+        verBanco(); window.addEventListener('resize', verBanco);
+        var p = el('p', 'assinatura'), a = el('a', null, 'Site feito pela Pertinho'); a.href = 'https://wa.me/5515992373622'; fora(a); p.appendChild(a); rodapeAlvo.appendChild(p);
+      }
+      if (C.nome.length > 18) document.body.classList.add('nome-longo');
+      /* Cinema no celular: logo, Instagram e a etiqueta "Foto ilustrativa" ficam abaixo do cabeçalho, sem se cobrir. */
+      function arrumarTopo() {
+        var topo = document.querySelector('.topo'), abre = document.querySelector('.abre-marca'), av = document.querySelector('.marca-foto');
+        if (!topo) return;
+        if (document.documentElement.style.getPropertyValue('--topo')) document.documentElement.style.setProperty('--topo', topo.offsetHeight + 'px');
+        if (abre) abre.style.top = Math.max(topo.offsetHeight + 6, window.innerWidth <= 760 ? 72 : 78) + 'px';
+        if (abre && av) av.style.top = window.innerWidth < 900 ? (abre.offsetTop + abre.offsetHeight + 6) + 'px' : '';
+      }
+      arrumarTopo(); window.addEventListener('resize', arrumarTopo); if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrumarTopo);
+      document.title = tituloServidor && !/^Layout /.test(tituloServidor) ? tituloServidor : C.nome;
+      window.dispatchEvent(new Event('resize')); window.dispatchEvent(new Event('scroll'));
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', acabar); else setTimeout(acabar, 0);
+  })();
+  /* CLIENTE:FIM */
   return { ramo: ramo, layouts: layouts, notaZap: notaZap, casas: casas, casa: casa, el: el, mapa: mapa, blocos: blocos, linhas: linhas, precos: precos, dois: dois, caber: caber, paletas: paletas, pintar: pintar, local: local, preco: preco, soOrcamento: soOrcamento, temVariavel: temVariavel, t: t, valor: valor, pedir: pedir, notaPrecos: notaPrecos, material: material, album: album, foto: foto, legenda: legenda, estilo: estilo, logo: logo, marcaLogo: marcaLogo, instagram: instagram, rodape: rodape, galeria: galeria, tracos: tracos, traco: traco };
 })();
