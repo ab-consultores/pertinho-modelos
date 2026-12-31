@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estética três layouts</title>
+<meta name="claude:search" content="Apresentação de três modelos de site de uma página para estética: Seixo (pedra central que muda de forma ao rolar), Janela (fotos vistas por janelas em arco) e Biombo (folhas lado a lado que se abrem). A barra no topo troca o modelo e a paleta, mostra o código e tem o botão Quero este. Uma linha de teste alterna quatro cadastros fictícios: seis serviços, dois serviços, com logo, fotos e Instagram, e uma foto com tudo sob orçamento.">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--barra:#ffffff;--tinta:#1a1a1a;--fio:#1a1a1a;--suave:#f1f1ee;--claro:#ffffff;--fonte:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--barra);color:var(--tinta);font-family:var(--fonte);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.barra{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 12px;border-bottom:1px solid var(--fio)}
+.grupo{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.barra b{font-weight:600}
+button{font:inherit;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--fio);background:var(--claro);color:var(--tinta);cursor:pointer}
+button[aria-pressed="true"]{background:var(--tinta);color:var(--claro)}
+button:focus-visible,a:focus-visible{outline:3px solid #1a1a1a;outline-offset:2px}
+button.cor{display:inline-flex;align-items:center;gap:6px;padding:5px 10px 5px 6px}
+.tira{display:inline-flex;border:1px solid #1a1a1a;border-radius:999px;overflow:hidden}
+.tira i{width:11px;height:16px;display:block}
+.escolha{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.codigo{line-height:1.25;text-align:right}
+.codigo strong{display:block;font-size:14px}
+.codigo span{font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.quero{display:inline-flex;align-items:center;gap:8px;background:#EFB70C;color:#141414;border:2px solid #141414;text-decoration:none;font-weight:700;font-size:15px;padding:10px 18px;border-radius:999px;white-space:nowrap}
+.quero:hover{background:#141414;color:#EFB70C}
+.quero svg{width:18px;height:22px;flex:none}
+.pertinho{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.01em;margin-right:4px}
+.pertinho>span:first-child{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#EFB70C}
+.pertinho svg{width:19px;height:24px}
+.pertinho .nomes{display:flex;flex-direction:column;align-items:flex-end;line-height:1;background:none;width:auto;height:auto;border-radius:0}
+.pertinho strong{font-weight:800}
+.pertinho em{font-family:"Instrument Serif","Times New Roman",Georgia,serif;font-style:normal;font-weight:400;font-size:14px;line-height:1;margin-top:2px;letter-spacing:.03em;color:#141414;background:#EFB70C;padding:2px 10px 3px;border-radius:999px}
+.teste{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:5px 12px;background:var(--suave);border-bottom:1px solid var(--fio);font-size:12px}
+.teste button{padding:3px 10px;font-size:12px}
+iframe{flex:1;min-height:0;width:100%;border:0;display:block}
+@media (max-width:700px){.escolha{margin-left:0;width:100%;justify-content:space-between}.codigo{text-align:left}}
+.ocultar{font-size:12px;padding:5px 12px}
+.mostrar{display:none;position:fixed;left:10px;bottom:10px;z-index:9;align-items:center;gap:6px;background:#EFB70C;color:#141414;border:2px solid #141414;font-weight:700;font-size:13px;padding:7px 14px 7px 10px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.mostrar svg{width:13px;height:16px;flex:none}
+body.so-site .barra,body.so-site .teste{display:none}
+body.so-site .mostrar{display:inline-flex}
+@media (max-width:700px){.ocultar{margin-left:auto}}
+</style>
+</head>
+<body>
+<div class="barra" role="group" aria-label="Escolha do modelo">
+  <div class="pertinho"><span><svg viewBox="0 0 18 22" aria-hidden="true"><path fill="#141414" d="M9 0a9 9 0 0 0-9 9c0 6.2 9 13 9 13s9-6.8 9-13a9 9 0 0 0-9-9z"/><path fill="#EFB70C" d="M4.5 6h9l1 2.6a1.6 1.6 0 0 1-3 .5 1.6 1.6 0 0 1-3 0 1.6 1.6 0 0 1-3-.5zM5.5 10.6h7V13h-7z"/></svg></span><span class="nomes"><strong>Pertinho</strong><em>sites</em></span></div>
+  <button type="button" class="ocultar" id="ocultar" aria-controls="tela">Ver só o site</button>
+  <div class="grupo"><b>Modelo</b><span id="modelos" class="grupo"></span></div>
+  <div class="grupo"><b>Cores</b><span id="cores" class="grupo"></span></div>
+  <div class="escolha">
+    <div class="codigo" aria-live="polite"><strong id="nomeModelo"></strong><span id="codigoModelo"></span></div>
+    <a class="quero" id="quero" href="#"><svg viewBox="0 0 18 22" aria-hidden="true"><path fill="currentColor" d="M9 0a9 9 0 0 0-9 9c0 6.2 9 13 9 13s9-6.8 9-13a9 9 0 0 0-9-9zm0 12.2A3.2 3.2 0 1 1 9 5.8a3.2 3.2 0 0 1 0 6.4z"/></svg>Quero este</a>
+  </div>
+</div>
+<div class="teste" role="group" aria-label="Controle do teste">
+  <span>Só no teste, o cliente não vê esta linha. Cadastro:</span>
+  <span id="cadastros" class="grupo"></span>
+</div>
+<button type="button" class="mostrar" id="mostrar"><svg viewBox="0 0 18 22" aria-hidden="true"><path fill="currentColor" d="M9 0a9 9 0 0 0-9 9c0 6.2 9 13 9 13s9-6.8 9-13a9 9 0 0 0-9-9zm0 12.2A3.2 3.2 0 1 1 9 5.8a3.2 3.2 0 0 1 0 6.4z"/></svg>Modelos e cores</button>
+<iframe id="tela" title="Modelo de site"></iframe>
+<script src="dados.js"></script>
+<script>
+(function(){
+  /* Número do WhatsApp do Pertinho e prefixo do ramo. O código é RAMO-MODELO-COR, por exemplo BAR-RUA-03. */
+  var ZAP='5515992373622',SIGLA={},NOME={};
+  var tela=document.getElementById('tela'),cores=document.getElementById('cores'),P=window.PERTINHO,RAMO=P.ramo.sigla,layout=P.layouts[0].arq,casa=Object.keys(P.casas)[0],cor=0;
+  var mod=document.getElementById('modelos');P.layouts.forEach(function(l,k){SIGLA[l.arq]=l.sigla;NOME[l.arq]=l.nome;var b=document.createElement('button');b.type='button';b.setAttribute('data-layout',l.arq);b.setAttribute('aria-pressed',k?'false':'true');b.textContent=l.nome;mod.appendChild(b)});
+  function marcar(attr,v){[].forEach.call(document.querySelectorAll('['+attr+']'),function(b){b.setAttribute('aria-pressed',b.getAttribute(attr)===String(v)?'true':'false')})}
+  function escolha(){
+    var p=P.paletas[layout][cor],cod=RAMO+'-'+SIGLA[layout]+'-'+('0'+(cor+1)).slice(-2);
+    document.getElementById('nomeModelo').textContent=NOME[layout]+', cor '+p.nome;
+    document.getElementById('codigoModelo').textContent='Código '+cod;
+    var q=document.getElementById('quero');
+    q.href='https://wa.me/'+ZAP+'?text='+encodeURIComponent('Oi! Quero este modelo de site para '+P.ramo.meu+': '+NOME[layout]+', cor '+p.nome+' (código '+cod+').');
+    q.setAttribute('aria-label','Quero este: '+NOME[layout]+', cor '+p.nome+', código '+cod+'. Abre o WhatsApp.');
+  }
+  function ir(){tela.src=layout+'.html#'+casa+'-'+cor;escolha()}
+  function paleta(){
+    cores.textContent='';
+    P.paletas[layout].forEach(function(p,k){
+      var b=document.createElement('button');b.type='button';b.className='cor';b.setAttribute('data-cor',k);b.setAttribute('aria-pressed',k===cor?'true':'false');
+      var t=document.createElement('span');t.className='tira';p.amostra.forEach(function(c){var i=document.createElement('i');i.style.background=c;t.appendChild(i)});
+      b.appendChild(t);b.appendChild(document.createTextNode(p.nome));
+      b.addEventListener('click',function(){cor=k;marcar('data-cor',k);ir()});cores.appendChild(b);
+    });
+  }
+  var cad=document.getElementById('cadastros');Object.keys(P.casas).forEach(function(k){var c=P.casas[k],b=document.createElement('button');b.type='button';b.setAttribute('data-casa',k);b.setAttribute('aria-pressed',k===casa?'true':'false');var n=P.material(c).length,t=[];
+    if(c.logo&&c.instagram&&n)t.push('com logo, fotos e Instagram');else if(n)t.push(n+(n>1?' fotos':' foto'));else t.push(c.servicos.length+' '+P.ramo.itens);
+    if(P.soOrcamento(c))t.push('tudo sob orçamento');else if(P.temVariavel(c))t.push('preços mistos');
+    b.textContent=t.join(', ');cad.appendChild(b)});
+  [].forEach.call(document.querySelectorAll('button[data-layout],button[data-casa]'),function(b){b.addEventListener('click',function(){
+    if(b.hasAttribute('data-layout')){layout=b.getAttribute('data-layout');marcar('data-layout',layout);cor=0;paleta()}
+    else{casa=b.getAttribute('data-casa');marcar('data-casa',casa)}
+    ir();
+  })});
+  /* Ver só o site: esconde a barra de escolha para o cliente ver o modelo como os clientes dele verão; o botão amarelo traz a barra de volta. */
+  var bo=document.getElementById('ocultar'),bm=document.getElementById('mostrar');
+  bo.addEventListener('click',function(){document.body.classList.add('so-site');bm.focus()});
+  bm.addEventListener('click',function(){document.body.classList.remove('so-site');bo.focus()});
+  paleta();ir();
+  /* Abre na página de cima os links que os modelos repassam (só Google Maps, WhatsApp e Instagram). */
+  window.addEventListener('message',function(ev){
+    if(ev.source!==tela.contentWindow||!ev.data||typeof ev.data.pertinhoAbrir!=='string')return;
+    var u=ev.data.pertinhoAbrir;if(u.indexOf('https://www.google.com/maps/')!==0&&u.indexOf('https://wa.me/')!==0&&u.indexOf('https://www.instagram.com/')!==0)return;
+    var a=document.createElement('a');a.href=u;a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+  });
+})();
+</script>
+</body>
+</html>

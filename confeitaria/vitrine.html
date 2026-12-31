@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Vitrine</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--fundo:#fff7f1;--texto:#4a2a1c;--destaque:#ffcfae;--forma:#ffe7d6;--titulo:"Marcellus",Georgia,serif;--peso:400;--corpo:"Mulish",system-ui,sans-serif;--borda:clamp(18px,5vw,76px)}
+*{box-sizing:border-box}
+html{background:var(--fundo);scroll-padding-top:76px}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--corpo);font-size:17px;line-height:1.55;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,p,figure{margin:0}
+:focus-visible{outline:3px solid var(--texto);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rot{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.btn{display:inline-block;background:var(--destaque);color:var(--texto);border:1.5px solid var(--texto);font-weight:600;font-size:15px;text-decoration:none;padding:.75em 1.5em}
+.btn:hover,.btn.alt{background:#ffffff}
+.btn.alt:hover{background:var(--destaque)}
+.leve{font-weight:600;font-size:15px;text-underline-offset:5px}
+.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:22px}
+.topo{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:14px;height:64px;padding:0 var(--borda);background:var(--fundo)}
+.topo .marca{font-family:var(--titulo);font-size:21px;line-height:1.15;text-decoration:none;min-width:0}
+.topo nav{display:flex;align-items:center;gap:26px;font-size:14px;font-weight:600}
+.topo nav a{text-decoration:none}
+.topo .btn{padding:.5em 1.1em;font-size:14px}
+@media (max-width:760px){.topo nav a:not(.btn){display:none}}
+.gigante{font-family:var(--titulo);font-weight:var(--peso);line-height:1.08;white-space:nowrap;overflow:hidden;padding:0 .04em .08em}
+.traco{width:100%;height:auto}
+.desenho{flex:none}
+.linhas{list-style:none;margin:18px 0 0;padding:0}
+.linhas li{display:flex;align-items:baseline;gap:14px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--texto) 30%,transparent);font-size:clamp(16px,1.5vw,19px)}
+.linhas b{margin-left:auto;font-family:var(--titulo);font-weight:600;font-size:1.2em;white-space:nowrap}
+.precos{list-style:none;margin:0;padding:0}
+.precos li{display:flex;align-items:baseline;gap:14px;padding:14px 0;border-top:1px solid color-mix(in srgb,var(--texto) 25%,transparent);font-size:clamp(17px,1.6vw,20px);line-height:1.35;break-inside:avoid}
+.precos .num{font-style:normal;font-size:12px;width:1.8em}
+.precos .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.precos .servico{font-weight:600}
+.precos .det{font-size:14px}
+.precos .guia{flex:1;min-width:14px;border-bottom:1px dotted currentColor;opacity:.5;transform:translateY(-.3em)}
+.precos .valor{font-family:var(--titulo);font-weight:600;font-size:1.25em;white-space:nowrap}
+.valores{font-size:13px;margin-top:14px}
+.local{margin-top:52px;background:#ffffff;border:1px solid var(--texto);padding:clamp(20px,3vw,38px);display:flex;flex-wrap:wrap;align-items:center;gap:12px 30px;text-align:left}
+.local .rot{flex-basis:100%}
+.local .end{flex:1;min-width:230px;font-family:var(--titulo);font-size:clamp(26px,3vw,42px);line-height:1.2}
+.foto{font-size:12px;text-align:center;margin-top:10px}
+.rodape{padding:20px var(--borda) 28px;font-size:13px}
+/* Vitrine: fachada com toldo na abertura; os blocos ficam lado a lado numa prateleira que corre para o lado enquanto se rola. */
+.btn{border-radius:14px}
+.toldo{height:34px;background:repeating-linear-gradient(90deg,var(--destaque) 0 48px,#ffffff 48px 96px);-webkit-mask:radial-gradient(circle at 24px 10px,#000 23px,transparent 24px) 0 0/48px 100% repeat-x,linear-gradient(#000 0 0) top/100% 11px no-repeat;mask:radial-gradient(circle at 24px 10px,#000 23px,transparent 24px) 0 0/48px 100% repeat-x,linear-gradient(#000 0 0) top/100% 11px no-repeat}
+.letreiro{display:flex;align-items:center;justify-content:center;gap:clamp(12px,3vw,40px);padding:14px var(--borda) 6px}
+.letreiro .gigante{min-width:0;font-size:clamp(84px,13vw,200px)}
+.letreiro .desenho{width:clamp(66px,8vw,116px)}
+.fachada{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(24px,5vw,72px);align-items:center;padding:10px var(--borda) 56px;max-width:1240px;margin:0 auto}
+.fachada h1{font-family:var(--titulo);font-weight:400;font-size:clamp(32px,3.8vw,54px);line-height:1.12;margin:10px 0 12px;text-wrap:balance}
+.vidro{border:1px solid var(--texto);padding:12px;background:#ffffff;border-radius:240px 240px 18px 18px}
+.vidro img{width:100%;height:auto;aspect-ratio:3/2;max-height:max(240px,calc(100vh - 390px));object-fit:cover;border-radius:228px 228px 8px 8px}
+.prateleira{background:var(--forma);position:relative}
+.palanque{overflow:hidden}
+.trilho{display:flex;flex-direction:column;gap:26px;padding:36px var(--borda)}
+.capitulo{background:#ffffff;border-radius:200px 200px 24px 24px;padding:14px 14px 28px;display:grid;gap:18px}
+.capitulo figure img{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:186px 186px 12px 12px}
+.capitulo .escrito{padding:0 14px;min-width:0}
+.capitulo h2{font-family:var(--titulo);font-weight:400;font-size:clamp(34px,3.8vw,52px);line-height:1.08;margin-top:8px;text-wrap:balance}
+.corre .palanque{position:sticky;top:64px;height:calc(100vh - 64px);display:flex;align-items:center}
+.corre .trilho{flex-direction:row;gap:36px;width:max-content;padding:0 var(--borda);will-change:transform}
+.corre .capitulo{width:min(860px,78vw);height:min(540px,calc(100vh - 100px));grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);align-items:center;padding:14px;border-radius:220px 24px 24px 220px;gap:24px}
+.corre .capitulo figure{height:100%;display:flex;flex-direction:column}
+.corre .capitulo figure img{flex:1;min-height:0;height:0;aspect-ratio:auto;border-radius:206px 12px 12px 206px}
+.capitulo figure img[src="vit3.webp"]{object-position:60% 50%}
+.progresso{display:none}
+.corre .progresso{display:block;position:absolute;left:var(--borda);right:var(--borda);bottom:14px;height:2px;background:#ffffff}
+.progresso i{display:block;height:100%;background:var(--texto);transform-origin:left;transform:scaleX(0)}
+.indice{padding:80px var(--borda) 10px}
+.indice h2{font-family:var(--titulo);font-weight:400;font-size:clamp(36px,5vw,66px);line-height:1.08;margin:6px 0 24px}
+.quadrao{max-width:1120px;margin:0 auto}
+.quadrao .precos{columns:2;column-gap:64px}
+.quadrao .precos li{border-top:0;border-bottom:1px solid color-mix(in srgb,var(--texto) 25%,transparent)}
+.local{border-radius:120px 120px 18px 18px;justify-content:center;text-align:center;flex-direction:column;padding-top:44px}
+.local .end{flex:none;min-width:0}
+.fim{padding:clamp(50px,7vw,100px) var(--borda) 30px;text-align:center}
+.fim .depois{width:112px;margin:0 auto 14px}
+.fim h2{font-family:var(--titulo);font-weight:var(--peso);font-size:clamp(50px,8vw,120px);line-height:1.04;margin-bottom:28px;text-wrap:balance}
+.fim .nota{font-size:14px;max-width:38ch;margin:16px auto 0}
+.fim .local{max-width:940px;margin-left:auto;margin-right:auto}
+@media (max-width:760px){.fachada{grid-template-columns:1fr;padding-bottom:36px}.fachada .janela{order:-1}.quadrao .precos{columns:1}.letreiro .desenho{width:58px}}
+
+/* material do cliente: foto em cor natural, na forma do layout; o logo entra no lugar do desenho da abertura */
+.foto[hidden]{display:none}
+.topo .marca{--logo-h:40px;--logo-l:96px}
+.topo .marca.com-logo+nav{flex:none}
+.desenho .logo{--logo-h:clamp(68px,9vw,104px);--logo-l:100%;border-radius:18px;padding:6px}
+.fim .insta{margin-top:22px}
+.fim .insta+.nota{margin-top:14px}
+.rodape .insta{margin-top:10px}
+.galeria figcaption{text-align:center}
+@media (max-width:760px){.galeria li:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 6px)}}
+@media (max-width:760px){.desenho.com-marca .logo{--logo-h:62px}}
+@media (max-width:360px){.topo .marca.com-logo{font-size:14px;--logo-h:34px;gap:8px}}
+.letreiro .desenho.com-marca{width:auto}
+.letreiro+.insta{display:flex;justify-content:center;padding:0 var(--borda);margin:0 0 18px}
+.insta a{border-radius:14px}
+.janela.cliente img{aspect-ratio:4/3;max-height:max(300px,calc(100vh - 390px))}
+.janela.cliente.em-pe{width:min(100%,380px);justify-self:center}
+.janela.cliente.em-pe img{aspect-ratio:4/5}
+@media (max-width:760px){.janela.cliente.em-pe{width:min(100%,300px)}.janela.cliente img{max-height:none}}
+/* foto em pé na prateleira: a linha do cartão não cresce com o tamanho original da foto */
+.corre .capitulo{grid-template-rows:minmax(0,1fr)}
+@media (min-width:761px) and (max-height:820px){.com-insta .letreiro{padding-top:4px;padding-bottom:0}.com-insta .letreiro .gigante{font-size:clamp(84px,11vw,148px)}.com-insta .letreiro+.insta{margin-bottom:6px}.com-insta .fachada{padding-top:0}.com-insta .fachada h1{font-size:clamp(32px,3.2vw,44px)}.com-insta .fachada .acoes{margin-top:16px}}
+.galeria{padding:clamp(50px,7vw,90px) var(--borda) 0;max-width:1180px;margin:0 auto}
+.galeria h2{font-family:var(--titulo);font-weight:400;font-size:clamp(36px,5vw,66px);line-height:1.08;margin:0 0 26px}
+.galeria ul{--g-min:190px;--g-gap:20px}
+.galeria figure{background:#ffffff;border:1px solid var(--texto);border-radius:999px 999px 14px 14px;padding:8px 8px 10px}
+.galeria img{border-radius:999px 999px 8px 8px;--g-razao:3/4}
+@media (max-width:760px){.galeria ul{gap:12px}}
+</style>
+</head>
+<body>
+<header class="topo"><a class="marca" href="#" id="marca"></a><nav><a href="#precos" data-ramo="menu">Preços</a><a href="#local">Onde fica</a><a class="btn" href="#agendar" id="topoBtn"></a></nav></header>
+<div class="toldo" aria-hidden="true"></div>
+<div class="letreiro"><p class="gigante" id="nome" aria-hidden="true"></p><div class="desenho" id="tracoCapa"></div></div>
+<section class="fachada">
+  <div id="lead"></div>
+  <figure class="janela"><div class="vidro"><img src="vit1.webp" alt="" width="1280" height="853"></div><p class="foto" id="legCapa">Foto ilustrativa</p></figure>
+</section>
+<section class="prateleira" id="prateleira"><div class="palanque"><div class="trilho" id="capitulos"></div></div><div class="progresso" aria-hidden="true"><i id="barra"></i></div></section>
+<section class="indice" id="precos"><div class="quadrao"><p class="rot" data-ramo="rotTabela">Tabela completa</p><h2 id="tabTitulo"></h2><div id="tabela"></div></div></section>
+<section class="fim" id="agendar">
+  <div class="desenho depois" id="tracoFim"></div>
+  <h2 id="fimTitulo"></h2>
+  <a class="btn" href="#agendar" id="fimBtn"></a>
+  <p class="nota" id="fimNota"></p>
+  <div class="local" id="local"></div>
+</section>
+<footer class="rodape">Modelo de exemplo do Pertinho. Nomes, preços, horários e endereços são fictícios, e as fotos são ilustrativas.</footer>
+<script src="dados.js"></script>
+<script>
+(function(){
+  var P=window.PERTINHO,L='vitrine';P.pintar(L);var c=P.casa(),el=P.el,B=P.blocos(c),$=function(i){return document.getElementById(i)};
+  var calmo=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.title=P.ramo.nome+' '+c.nome;$('marca').textContent=P.ramo.nome+' '+c.nome;$('topoBtn').textContent=P.t('chamarCurto');P.marcaLogo($('marca'));
+  $('fimTitulo').textContent=P.ramo.fim[L];$('fimBtn').textContent=P.t('chamar');$('fimNota').textContent=P.notaZap();$('tabTitulo').textContent=P.t('tabela');
+  var nm=$('nome');nm.textContent=c.nome;P.caber(nm);
+  function acoes(mais){var d=el('div','acoes'),b=el('a','btn',P.t('chamar'));b.href='#agendar';d.appendChild(b);if(mais){var x=el('a','leve',mais[0]);x.href=mais[1];d.appendChild(x)}return d}
+  function abertura(a){a.appendChild(el('p','rot',P.ramo.nome+' · '+c.bairro));a.appendChild(el('h1',null,c.frase));if(c.apoio)a.appendChild(el('p','apoio',c.apoio));a.appendChild(acoes([P.t('ver'),'#precos']))}
+  function texto(a,bl){a.appendChild(el('p','rot',bl.rotulo));a.appendChild(el('h2',null,bl.titulo));a.appendChild(P.linhas(bl.linhas));a.appendChild(acoes(bl.mais))}
+  var desenhos=Object.keys(P.tracos);function desenhar(id,i){var t=desenhos.length&&P.traco(desenhos[i%desenhos.length]);if(t)$(id).appendChild(t)}
+  $('tabela').appendChild(P.precos(c));var av=P.notaPrecos(c);if(av)$('tabela').appendChild(av);if(!P.soOrcamento(c))$('tabela').appendChild(el('p','valores','Valores de exemplo.'));P.local($('local'),'rot');
+  abertura($('lead'));var lg=P.logo('da-capa');if(lg){$('tracoCapa').appendChild(lg);$('tracoCapa').classList.add('com-marca');lg.querySelector('img').addEventListener('load',function(){window.dispatchEvent(new Event('resize'))})}else desenhar('tracoCapa',1);desenhar('tracoFim',2);
+  var igFim=P.instagram();if(igFim)$('agendar').insertBefore(igFim,$('fimNota'));
+  var fotos=['vit2.webp','vit3.webp','vit4.webp'],arts=[];
+  var A=P.album(c,['vit1.webp'].concat(B.map(function(x,k){return fotos[k%3]})));
+  var janela=document.querySelector('.fachada .janela'),ic=janela.querySelector('img');
+  if(A.lugares[0].cliente){janela.classList.add('cliente');ic.addEventListener('load',function(){janela.classList.toggle('em-pe',ic.naturalHeight>ic.naturalWidth)})}
+  P.foto(ic,A.lugares[0]);P.legenda($('legCapa'),A.lugares[0]);
+  var igTopo=P.instagram(),letr=document.querySelector('.letreiro');if(igTopo){letr.parentNode.insertBefore(igTopo,letr.nextSibling);document.body.classList.add('com-insta')}
+  B.forEach(function(bl,k){
+    var a=el('article','capitulo'),f=el('figure'),im=new Image(),it=A.lugares[k+1];im.width=1280;im.height=853;P.foto(im,it);f.appendChild(im);f.appendChild(P.legenda(el('p','foto'),it));a.appendChild(f);
+    var t=el('div','escrito');texto(t,bl);a.appendChild(t);$('capitulos').appendChild(a);arts.push(a);
+  });
+  /* A prateleira só corre para o lado em tela larga e alta e sem "movimento reduzido"; senão os blocos ficam um embaixo do outro. */
+  var sec=$('prateleira'),trilho=$('capitulos'),barra=$('barra'),sobra=0;
+  function ler(){if(!sobra)return;var p=Math.min(1,Math.max(0,(64-sec.getBoundingClientRect().top)/sobra));trilho.style.transform='translateX('+(-p*sobra)+'px)';barra.style.transform='scaleX('+p+')'}
+  function medir(){
+    var corre=!calmo&&window.innerWidth>900&&window.innerHeight>=620;sec.classList.toggle('corre',corre);sec.style.height='';trilho.style.transform='';sobra=0;
+    if(corre){sobra=Math.max(0,trilho.offsetWidth-document.documentElement.clientWidth);sec.style.height=(window.innerHeight-64+sobra)+'px';ler()}
+  }
+  /* Quem navega pelo teclado: o bloco que recebe o foco vem para a tela. */
+  trilho.addEventListener('focusin',function(ev){if(!sobra)return;var a=ev.target.closest('.capitulo');sec.querySelector('.palanque').scrollLeft=0;window.scrollTo(0,sec.offsetTop-64+Math.min(sobra,a.offsetLeft-arts[0].offsetLeft))});
+  window.addEventListener('scroll',function(){requestAnimationFrame(ler)},{passive:true});window.addEventListener('resize',medir);medir();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(medir);
+  P.galeria($('agendar'),A.resto);P.rodape(document.querySelector('.rodape'));
+  medir();window.addEventListener('load',medir);
+})();
+</script>
+</body>
+</html>

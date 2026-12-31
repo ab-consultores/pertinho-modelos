@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layout Persiana</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--fundo:#f5f7f8;--texto:#1c2b33;--destaque:#1f5f78;--fio:color-mix(in srgb,var(--texto) 18%,transparent);--papel:color-mix(in srgb,#fff 70%,var(--fundo));--display:"Newsreader",Georgia,serif;--corpo:"Karla","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font-family:var(--corpo);font-size:17px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--destaque);outline-offset:3px}
+h1,h2,h3{font-family:var(--display);font-weight:500;text-wrap:balance;overflow-wrap:break-word}
+.btn{display:inline-block;background:var(--destaque);color:var(--fundo);border:1px solid var(--destaque);border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;padding:.75em 1.4em;text-align:center}
+.btn:hover{background:var(--texto);border-color:var(--texto)}
+.btn.alt{background:transparent;color:var(--destaque)}
+.btn.alt:hover{background:var(--destaque);color:var(--fundo)}
+.leve{font-weight:600;font-size:15px;text-underline-offset:5px;color:var(--destaque)}
+.olho{margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--destaque)}
+.acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px 22px}
+.traco{color:var(--destaque)}
+.traco{stroke-width:2.2!important}
+.linhas{list-style:none;margin:0 0 24px;padding:0}
+.linhas li{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--fio);font-weight:600}
+.linhas li:last-child{border-bottom:1px solid var(--fio)}
+.precos{list-style:none;margin:0;padding:0}
+.precos .num{font-style:normal;font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--destaque)}
+.precos .txt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.precos .servico{font-weight:700;font-size:19px;line-height:1.3}
+.precos .det{font-size:15px}
+.tecnico{font-size:13px;margin:0}
+.rodape{padding:20px clamp(18px,4vw,48px) 30px;font-size:12px;border-top:1px solid var(--fio)}
+
+.topo{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px 16px 14px;border-bottom:1px solid var(--fio);text-align:center}
+.topo .marca{font-family:var(--display);font-size:clamp(20px,2.4vw,27px);letter-spacing:.2em;text-transform:uppercase;text-decoration:none;max-width:100%}
+.topo nav{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 28px;font-size:14px;font-weight:600}
+.topo nav a{text-decoration:none}
+.topo nav a.agendar{color:var(--destaque);border-bottom:2px solid var(--destaque)}
+.abertura{text-align:center;padding:clamp(26px,5vh,54px) 20px clamp(28px,5vh,52px)}
+.abertura .traco{width:72px;margin:0 auto 12px}
+.abertura h1{font-size:clamp(32px,4.6vw,60px);line-height:1.1;margin:0 auto 14px;max-width:18ch}
+.abertura p.apoio{margin:0 auto 22px;max-width:44ch}
+.acoes{justify-content:center}
+.janela{position:relative;margin:0;height:clamp(240px,62vh,560px);overflow:hidden;background:var(--papel)}
+.janela img{width:100%;height:100%;object-fit:cover}
+.lamina{position:absolute;left:0;right:0;background:var(--fundo);transform-origin:top;pointer-events:none}
+.primeira{height:clamp(200px,38vh,420px)}
+.primeira img{object-position:50% 68%}
+.primeira .lamina{animation:abrir 1.6s ease-in-out both;animation-delay:calc(var(--i)*.07s)}
+@keyframes abrir{from{transform:scaleY(1.02)}to{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.primeira .lamina{transform:scaleY(0)}}
+.capitulo,.tratamentos,.fim{max-width:900px;margin:0 auto;padding:clamp(56px,11vh,120px) 22px;text-align:center}
+.capitulo h2,.tratamentos h2{font-size:clamp(30px,3.6vw,48px);line-height:1.14;margin:0 0 30px}
+.capitulo .linhas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:0 30px;margin-bottom:32px;counter-reset:n}
+.capitulo .linhas li,.capitulo .linhas li:last-child{counter-increment:n;flex-direction:column;align-items:center;gap:6px;padding:20px 4px;border:0;border-top:2px solid var(--destaque);font-family:var(--display);font-size:clamp(21px,2vw,25px);font-weight:500;line-height:1.3}
+.capitulo .linhas li::before{content:"0" counter(n);font-family:var(--corpo);font-size:12px;font-weight:700;color:var(--destaque)}
+.capitulo .linhas b{font-family:var(--corpo);font-size:17px}
+#onde .linhas li::before{content:none}
+#onde .linhas{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.tratamentos{max-width:680px}
+.tratamentos li{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 0;border-top:1px solid var(--fio)}
+.tratamentos li:last-child{border-bottom:1px solid var(--fio)}
+.traco2 .traco{width:78px;margin:0 auto 16px}
+.fim h2{font-size:clamp(36px,5.2vw,68px);line-height:1.08;margin:0 0 26px}
+.fim .nota{font-size:13px;margin:14px auto 0;max-width:44ch}
+.local{margin-top:56px;padding-top:34px;border-top:1px solid var(--fio)}
+.local .end{font-family:var(--display);font-size:clamp(24px,3vw,38px);line-height:1.22;margin:0 auto 22px}
+.rodape{text-align:center}
+
+/* material do cliente */
+.topo .marca.com-logo{justify-content:center;--logo-h:44px;--logo-l:80px}
+.abertura .logo.capa{--logo-h:110px;--logo-l:220px;margin:0 auto 18px;padding:8px;border-radius:16px}
+.insta a{color:var(--destaque)}
+.fim .insta{margin-top:18px}
+figure.janela.moldura.moldura{border:0;padding:24px 16px;background:var(--papel)}
+.janela.moldura{--m-larga:720px;--m-pe:420px}
+.primeira.moldura{--m-larga:640px;--m-pe:380px}
+.galeria{max-width:900px;margin:0 auto;padding:clamp(56px,11vh,120px) 22px;text-align:center}
+.galeria h2{font-size:clamp(30px,3.6vw,48px);line-height:1.14;margin:0 0 30px}
+@media (max-width:760px){.topo .marca.com-logo{--logo-h:36px;--logo-l:56px}.abertura .logo.capa{--logo-h:80px}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo"><a class="marca" href="#" id="marca"></a><nav><a href="#tratamentos" data-ramo="tabela">Tratamentos</a><a href="#local">Onde fica</a><a class="agendar" href="#agendar" data-ramo="chamar">Marcar</a></nav></header>
+<main id="pagina">
+  <section class="abertura" id="abertura"></section>
+  <section class="tratamentos" id="tratamentos"><h2 data-ramo="tabela">Tratamentos</h2></section>
+  <section class="fim" id="agendar">
+    <h2 id="fimTitulo"></h2>
+    <a class="btn" href="#agendar" data-ramo="chamarZap">Marcar no WhatsApp</a>
+    <p class="nota" id="fimNota"></p>
+    <div class="local" id="local"></div>
+  </section>
+</main>
+<footer class="rodape"><p class="tecnico" id="tec"></p>Modelo de exemplo do Pertinho. Nomes, registros e horários são fictícios, os endereços são de exemplo e as fotos são ilustrativas.</footer>
+<script src="dados.js"></script>
+<script>
+(function(){
+  var P=window.PERTINHO;P.pintar('persiana');var c=P.casa(),el=P.el,B=P.blocos(c),R=P.ramo,nomes=Object.keys(P.tracos);
+  var calmo=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function $(id){return document.getElementById(id)}
+  function link(cls,txt,href){var a=el('a',cls,txt);a.href=href;return a}
+  function acoes(mais){var d=el('div','acoes');d.appendChild(link('btn',R.chamar,'#agendar'));if(mais)d.appendChild(link('leve',mais[0],mais[1]));return d}
+  function traco(k,onde){var t=nomes[k]&&P.traco(nomes[k]);if(t)onde.appendChild(t)}
+  var fundos=['per2.webp','per3.webp','per4.webp'],A=P.album(c,['per1.webp'].concat(B.map(function(x){return fundos[x.id==='servicos'?0:x.id==='porque'?1:2]})));
+  function foto(k,cls){return P.vestir(el('figure',cls),new Image(),A.lugares[k],A.temCliente)}
+  function entre(v){return Math.max(0,Math.min(1,v))}
+  function noFim(){return window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-4}
+  document.title=R.nome+' '+c.nome;
+  $('fimTitulo').textContent=R.fim.persiana;$('fimNota').textContent=P.notaZap();$('tec').textContent=P.tecnico(c);
+  $('marca').textContent=c.nome;P.marcaLogo($('marca'));
+  var ig=P.instagram('abre-ig');if(ig)$('marca').parentNode.insertBefore(ig,$('marca').nextSibling);
+  var ab=$('abertura'),lg=P.logo('capa');if(lg)ab.appendChild(lg);else traco(0,ab);ab.appendChild(el('p','olho',R.nome+' · '+c.bairro));ab.appendChild(el('h1',null,c.frase));ab.appendChild(el('p','apoio',c.apoio));ab.appendChild(acoes([R.ver,'#tratamentos']));var t=el('p','tecnico',P.tecnico(c));t.style.marginTop='16px';ab.appendChild(t);
+  var pag=$('pagina'),antes=$('tratamentos'),N=9,janelas=[];
+  function janela(n,cls){var f=foto(n,'janela'+(cls?' '+cls:''));for(var k=0;k<N;k++){var s=el('span','lamina');s.style.top=(k*100/N)+'%';s.style.height='calc('+(100/N)+'% + 1px)';s.style.setProperty('--i',k);f.appendChild(s)}pag.insertBefore(f,antes);if(!cls)janelas.push(f)}
+  janela(0,'primeira');
+  B.forEach(function(bl,k){
+    var a=el('article','capitulo');a.id=bl.id;a.appendChild(el('p','olho',bl.rotulo));a.appendChild(el('h2',null,bl.titulo));a.appendChild(P.linhas(bl.linhas));a.appendChild(acoes(bl.mais));pag.insertBefore(a,antes);
+    janela(k+1);
+  });
+  var tf=el('div','traco2');traco(0,tf);$('agendar').insertBefore(tf,$('agendar').firstChild);
+  $('tratamentos').appendChild(P.precos(c));
+  P.galeria($('agendar'),A.resto);var ig2=P.instagram();if(ig2)$('agendar').insertBefore(ig2,$('fimNota'));P.rodape(document.querySelector('.rodape'));
+  /* persiana: as lâminas recolhem, uma depois da outra, conforme a janela sobe na tela */
+  function ler(){
+    var vh=window.innerHeight;
+    janelas.forEach(function(j){
+      var p=calmo||noFim()?1:entre((vh-j.getBoundingClientRect().top)/(vh*.6));
+      [].forEach.call(j.querySelectorAll('.lamina'),function(s,k){s.style.transform='scaleY('+(1-entre(p*1.6-k*.07)).toFixed(3)+')'});
+      if(!j.classList.contains('moldura'))j.firstChild.style.transform='scale('+(1.08-.08*p).toFixed(3)+')';
+    });
+  }
+  P.local($('local'),'olho');
+  var pedido=false;function rolar(){if(pedido)return;pedido=true;requestAnimationFrame(function(){pedido=false;ler()})}
+  window.addEventListener('scroll',rolar,{passive:true});window.addEventListener('resize',rolar);window.addEventListener('load',rolar);ler();
+})();
+</script>
+</body>
+</html>

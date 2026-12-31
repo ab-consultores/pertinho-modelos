@@ -1,0 +1,228 @@
+/* Cadastros fictícios de uma estética. Os três layouts leem só isto: é o que o robô já coleta do cliente. */
+window.PERTINHO = (function () {
+  /* O RAMO. Tudo o que fala do ramo fica aqui: ao levar os layouts a outro ramo, troque esta linha, os cadastros abaixo e as fotos. Nenhum HTML precisa mudar. */
+  var ramo = { sigla: 'EST', nome: 'Estética', doRamo: 'da estética', meu: 'a minha estética', chamar: 'Agendar horário', chamarCurto: 'Agendar', chamarZap: 'Agendar no WhatsApp', tabela: 'Serviços e preços', ver: 'Ver serviços e preços', menu: 'Preços', rotTabela: 'Tabela completa', /* quando TUDO é sob orçamento, vale a chave com "Sem" no fim */ tabelaSem: 'Serviços', verSem: 'Ver serviços', menuSem: 'Serviços', rotTabelaSem: 'Lista completa', chamarSem: 'Pedir orçamento', chamarCurtoSem: 'Orçamento', semPreco: 'Sob orçamento', avisoPreco: 'Valores de referência. O preço final é confirmado no orçamento.', itens: 'serviços', fim: { seixo: 'Respire fundo.', janela: 'Sua pausa.', biombo: 'Até logo.' } };
+  /* OS LAYOUTS desta pasta. A barra de apresentação monta os botões a partir daqui: arq é o nome do arquivo .html, sigla entra no código do modelo. */
+  var layouts = [{ arq: 'seixo', nome: 'Seixo', sigla: 'SEI' }, { arq: 'janela', nome: 'Janela', sigla: 'JAN' }, { arq: 'biombo', nome: 'Biombo', sigla: 'BIO' }];
+  /* SERVIÇOS: [nome, detalhe, preço, varia]. O preço aceita:
+       'R$ 90'                          fixo
+       { de: 'R$ 80' }                  a partir de
+       { de: 'R$ 90', ate: 'R$ 150' }   faixa
+       null (ou '')                     sob orçamento
+     "varia" é opcional: frase curta do cliente sobre o que muda o preço.
+     "whatsapp" (opcional, só números com 55 e DDD): monta o wa.me do "Pedir orçamento"; sem ele, o link é de demonstração (#agendar).
+     "logo", "fotos" (até 12, legenda opcional) e "instagram" (sem @) também são opcionais. */
+  /* REGRA: todos os cadastros de teste de um ramo usam o MESMO nome de estabelecimento, e nunca um nome de pessoa. */
+  var casas = {
+    seiva: {
+      instagram: 'seiva_exemplo',
+      nome: 'Seiva', bairro: 'Moema', frase: 'Um tempo para cuidar de você.',
+      apoio: 'Estética em Moema, aberta de terça a sábado.',
+      servicos: [['Limpeza de pele', 'com extração e máscara', 'R$ 120'], ['Massagem relaxante', '60 minutos', 'R$ 110'], ['Drenagem linfática', 'massagem manual, 60 minutos', 'R$ 100'], ['Esfoliação corporal', '40 minutos', 'R$ 90'], ['Massagem nos pés', '30 minutos', 'R$ 55'], ['Design de sobrancelhas', 'com pinça', 'R$ 40']],
+      diferenciais: ['Atende com hora marcada', 'Aceita Pix e cartão', 'Toalha trocada a cada atendimento'],
+      horas: [['Terça a sexta', '9h às 19h'], ['Sábado', '9h às 16h'], ['Domingo e segunda', 'fechado']],
+      endereco: ['Praça Nossa Senhora Aparecida, s/n', 'Moema, São Paulo, SP']
+    },
+    seiva2: {
+      nome: 'Seiva', bairro: 'Centro', frase: 'Pele e massagem.',
+      apoio: '',
+      servicos: [['Limpeza de pele', '', 'R$ 90'], ['Drenagem linfática', '', 'R$ 80']],
+      diferenciais: [],
+      horas: [['Segunda a sábado', '10h às 18h']],
+      endereco: ['Praça Frei Baraúna, s/n', 'Centro, Sorocaba, SP']
+    },
+    /* CADASTRO DE TESTE com material do cliente. */
+    seiva3: {
+      nome: 'Seiva', bairro: 'Pinheiros', frase: 'Pele e massagem com calma.',
+      apoio: 'Estética em Pinheiros, de terça a sábado, com hora marcada.',
+      servicos: [['Limpeza de pele', 'com extração e máscara', 'R$ 130'], ['Drenagem linfática', 'massagem manual, 60 minutos', { de: 'R$ 100' }], ['Massagem relaxante', '60 ou 90 minutos', { de: 'R$ 110', ate: 'R$ 160' }], ['Esfoliação corporal', '', null, 'depende da área do corpo'], ['Massagem nos pés', '30 minutos', { de: 'R$ 55' }], ['Design de sobrancelhas', 'com pinça', 'R$ 40']],
+      whatsapp: '5511900000000',
+      diferenciais: ['Atende com hora marcada', 'Aceita Pix e cartão', 'Toalha trocada a cada atendimento'],
+      horas: [['Terça a sexta', '9h às 19h'], ['Sábado', '9h às 16h'], ['Domingo e segunda', 'fechado']],
+      endereco: ['Praça Benedito Calixto, 100', 'Pinheiros, São Paulo, SP'],
+      logo: 'logo.webp',
+      instagram: 'seiva_exemplo',
+      fotos: [{ arq: 'cli1.webp', legenda: 'Nossa maca' }, { arq: 'cli2.webp' }, { arq: 'cli3.webp', legenda: 'Toalhas limpas' }, { arq: 'cli4.webp' }, { arq: 'cli5.webp', legenda: 'Massagem' }, { arq: 'cli6.webp' }, { arq: 'cli7.webp', legenda: 'Produtos da casa' }, { arq: 'cli8.webp' }, { arq: 'cli9.webp' }]
+    },
+    /* CADASTRO DE TESTE magro: uma foto só, sem logo e sem instagram. */
+    seiva4: {
+      nome: 'Seiva', bairro: 'Santana', frase: 'Cuidado sem pressa.',
+      apoio: 'Estética em Santana, de segunda a sábado.',
+      servicos: [['Limpeza de pele', '', null, 'depende do tipo de pele'], ['Massagem relaxante', '', null]],
+      diferenciais: [],
+      horas: [['Segunda a sábado', '9h às 18h'], ['Domingo', 'fechado']],
+      endereco: ['Praça Heróis da FEB, 100', 'Santana, São Paulo, SP'],
+      fotos: [{ arq: 'cli1.webp' }]
+    }
+  };
+  /* Paletas de teste: cada layout aceita trocar as três cores. Todas medidas (WCAG 4,5 e APCA 60 no mínimo). */
+  var paletas = {"seixo": [{"nome": "Sálvia", "vars": {"--fundo": "#f4f5ef", "--texto": "#2e3b30", "--destaque": "#cbd8c0", "--forma": "#e6eade"}, "amostra": ["#f4f5ef", "#2e3b30", "#cbd8c0"], "pares": [["#2e3b30", "#f4f5ef"], ["#2e3b30", "#cbd8c0"], ["#2e3b30", "#e6eade"], ["#2e3b30", "#ffffff"]]}, {"nome": "Areia", "vars": {"--fundo": "#f8f3ea", "--texto": "#47392a", "--destaque": "#e4d3b6", "--forma": "#efe6d6"}, "amostra": ["#f8f3ea", "#47392a", "#e4d3b6"], "pares": [["#47392a", "#f8f3ea"], ["#47392a", "#e4d3b6"], ["#47392a", "#efe6d6"], ["#47392a", "#ffffff"]]}, {"nome": "Pedra", "vars": {"--fundo": "#f3f2ef", "--texto": "#34363a", "--destaque": "#d5d3ca", "--forma": "#e8e6e0"}, "amostra": ["#f3f2ef", "#34363a", "#d5d3ca"], "pares": [["#34363a", "#f3f2ef"], ["#34363a", "#d5d3ca"], ["#34363a", "#e8e6e0"], ["#34363a", "#ffffff"]]}, {"nome": "Orvalho", "vars": {"--fundo": "#f1f6f4", "--texto": "#1f3a37", "--destaque": "#c3ded5", "--forma": "#dfede8"}, "amostra": ["#f1f6f4", "#1f3a37", "#c3ded5"], "pares": [["#1f3a37", "#f1f6f4"], ["#1f3a37", "#c3ded5"], ["#1f3a37", "#dfede8"], ["#1f3a37", "#ffffff"]]}], "janela": [{"nome": "Folha", "vars": {"--fundo": "#f7f7f2", "--texto": "#28382a", "--destaque": "#c9d9bd", "--forma": "#e9eee1"}, "amostra": ["#f7f7f2", "#28382a", "#c9d9bd"], "pares": [["#28382a", "#f7f7f2"], ["#28382a", "#c9d9bd"], ["#28382a", "#e9eee1"], ["#28382a", "#ffffff"]]}, {"nome": "Duna", "vars": {"--fundo": "#faf6ef", "--texto": "#4a3a2b", "--destaque": "#e8d5b8", "--forma": "#f1e8da"}, "amostra": ["#faf6ef", "#4a3a2b", "#e8d5b8"], "pares": [["#4a3a2b", "#faf6ef"], ["#4a3a2b", "#e8d5b8"], ["#4a3a2b", "#f1e8da"], ["#4a3a2b", "#ffffff"]]}, {"nome": "Argila", "vars": {"--fundo": "#f9f4f0", "--texto": "#46322b", "--destaque": "#e6cdbd", "--forma": "#f1e4da"}, "amostra": ["#f9f4f0", "#46322b", "#e6cdbd"], "pares": [["#46322b", "#f9f4f0"], ["#46322b", "#e6cdbd"], ["#46322b", "#f1e4da"], ["#46322b", "#ffffff"]]}, {"nome": "Seixo", "vars": {"--fundo": "#f4f4f2", "--texto": "#2f3638", "--destaque": "#cfd8d6", "--forma": "#e6eae9"}, "amostra": ["#f4f4f2", "#2f3638", "#cfd8d6"], "pares": [["#2f3638", "#f4f4f2"], ["#2f3638", "#cfd8d6"], ["#2f3638", "#e6eae9"], ["#2f3638", "#ffffff"]]}], "biombo": [{"nome": "Junco", "vars": {"--fundo": "#f5f4ea", "--texto": "#38391f", "--destaque": "#d8d9b4", "--forma": "#ebebd8"}, "amostra": ["#f5f4ea", "#38391f", "#d8d9b4"], "pares": [["#38391f", "#f5f4ea"], ["#38391f", "#d8d9b4"], ["#38391f", "#ebebd8"], ["#38391f", "#ffffff"]]}, {"nome": "Pedra", "vars": {"--fundo": "#f2f1ee", "--texto": "#313536", "--destaque": "#d3d4cd", "--forma": "#e5e5df"}, "amostra": ["#f2f1ee", "#313536", "#d3d4cd"], "pares": [["#313536", "#f2f1ee"], ["#313536", "#d3d4cd"], ["#313536", "#e5e5df"], ["#313536", "#ffffff"]]}, {"nome": "Musgo", "vars": {"--fundo": "#f2f6f0", "--texto": "#22362a", "--destaque": "#bfd6c1", "--forma": "#dfeade"}, "amostra": ["#f2f6f0", "#22362a", "#bfd6c1"], "pares": [["#22362a", "#f2f6f0"], ["#22362a", "#bfd6c1"], ["#22362a", "#dfeade"], ["#22362a", "#ffffff"]]}, {"nome": "Areia", "vars": {"--fundo": "#f9f4ea", "--texto": "#44372a", "--destaque": "#e6d2ae", "--forma": "#f0e6d2"}, "amostra": ["#f9f4ea", "#44372a", "#e6d2ae"], "pares": [["#44372a", "#f9f4ea"], ["#44372a", "#e6d2ae"], ["#44372a", "#f0e6d2"], ["#44372a", "#ffffff"]]}]};
+  function partes() { var h = (location.hash || '').slice(1).split('-'); return [h[0], parseInt(h[1], 10) || 0]; }
+  function pintar(layout) { var p = (paletas[layout] || [])[partes()[1]]; if (!p) return; for (var k in p.vars) document.documentElement.style.setProperty(k, p.vars[k]); }
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  /* Textos fixos do HTML que falam do ramo: o elemento leva data-ramo="chave" e recebe ramo[chave]. */
+  function rotular() { [].forEach.call(document.querySelectorAll('[data-ramo]'), function (e) { var v = t(e.getAttribute('data-ramo')); if (v) e.textContent = v; }); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rotular); else rotular();
+  function casa() { return casas[partes()[0]] || casas[Object.keys(casas)[0]]; }
+  function notaZap() { return 'No site do cliente, este botão abre o WhatsApp ' + ramo.doRamo + ' com a mensagem pronta.'; }
+  /* Abre o Google Maps já com o trajeto: sem ponto de partida, o Maps usa a localização de quem clicou. Precisa de endereço completo, com cidade e estado. */
+  function mapa(c) { return 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(c.endereco.join(', ')); }
+  /* ---------- PREÇOS: fixo, a partir de, faixa e sob orçamento. Tudo se formata aqui. ---------- */
+  function preco(s) {
+    var p = s[2];
+    if (p && typeof p === 'object') return p.de ? { tipo: p.ate ? 'faixa' : 'apartir', de: p.de, ate: p.ate } : { tipo: 'orcamento' };
+    return p ? { tipo: 'fixo', de: p } : { tipo: 'orcamento' };
+  }
+  function temVariavel(c) { return c.servicos.some(function (s) { return preco(s).tipo !== 'fixo'; }); }
+  function soOrcamento(c) { return c.servicos.length > 0 && c.servicos.every(function (s) { return preco(s).tipo === 'orcamento'; }); }
+  /* Texto do ramo: com tudo sob orçamento usa a chave "<chave>Sem", se existir. */
+  function t(chave) { return (soOrcamento(casa()) && ramo[chave + 'Sem']) || ramo[chave]; }
+  /* Elemento do valor (<b class="valor">). Preço não fixo ganha a classe "var", que pode quebrar em duas linhas. */
+  function valor(s) {
+    var p = preco(s), b = el('b', 'valor');
+    if (p.tipo === 'fixo') { b.textContent = p.de; return b; }
+    estilo(); b.className = 'valor var ' + p.tipo;
+    if (p.tipo === 'apartir') { b.appendChild(el('span', 'pre', 'a partir de')); b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'num-v', p.de)); }
+    else if (p.tipo === 'faixa') { b.appendChild(el('span', 'num-v', p.de + ' a')); b.appendChild(document.createTextNode(' ')); b.appendChild(el('span', 'num-v', p.ate)); }
+    else b.appendChild(el('span', 'pre', ramo.semPreco));
+    return b;
+  }
+  /* Link "Pedir orçamento" de um serviço, com a mensagem pronta quando o cadastro tem "whatsapp". */
+  function pedir(s) {
+    estilo(); var a = el('a', 'pedir', 'Pedir orçamento'), n = String(casa().whatsapp || '').replace(/\D/g, '');
+    a.href = n ? 'https://wa.me/' + n + '?text=' + encodeURIComponent('Quero um orçamento de ' + s[0]) : '#agendar';
+    a.setAttribute('aria-label', 'Pedir orçamento de ' + s[0]); return a;
+  }
+  /* Linha abaixo da tabela. null quando todos os preços são fixos. */
+  function notaPrecos(c) { if (!temVariavel(c) || soOrcamento(c)) return null; estilo(); return el('p', 'aviso-preco', ramo.avisoPreco); }
+  /* Blocos de conteúdo que todo negócio tem. O de diferenciais só existe se o cliente contou algum. */
+  function blocos(c) {
+    var top = c.servicos.slice(0, 3), b = [];
+    b.push({ id: 'servicos', rotulo: top.length > 1 ? 'Mais procurados' : 'Serviço', titulo: 'O que a gente faz.', linhas: top.map(function (s) { return [s[0], null, s]; }), mais: c.servicos.length > top.length ? ['Ver os ' + c.servicos.length + ' ' + ramo.itens, '#precos'] : null });
+    if (c.diferenciais.length) b.push({ id: 'porque', rotulo: 'Por que vir aqui', titulo: 'Do jeito da casa.', linhas: c.diferenciais.map(function (d) { return [d]; }), mais: null });
+    b.push({ id: 'onde', rotulo: 'Onde e quando', titulo: 'É logo ali.', linhas: c.horas.slice(0, 2).concat([[c.endereco.join(', ')]]), mais: ['Como chegar', mapa(c)] });
+    return b;
+  }
+  /* Linhas dos destaques. Item de serviço é [nome, null, serviço]; os outros são [texto, valor]. */
+  function linhas(itens, cls) {
+    var u = el('ul', cls || 'linhas'), so = soOrcamento(casa());
+    itens.forEach(function (it) {
+      var li = el('li'), n = el('span', null, it[0]), s = it[2]; li.appendChild(n);
+      if (!s) { if (it[1]) li.appendChild(el('b', null, it[1])); }
+      else { if (preco(s).tipo !== 'fixo') { n.appendChild(pedir(s)); u.classList.add('misto'); } /* preço fixo sai como <b> simples, como sempre foi neste ramo */ if (!so) li.appendChild(preco(s).tipo === 'fixo' ? el('b', null, preco(s).de) : valor(s)); }
+      u.appendChild(li);
+    });
+    return u;
+  }
+  function precos(c, cls) {
+    var so = soOrcamento(c), u = el('ul', cls || 'precos'); if (temVariavel(c)) { estilo(); u.classList.add(so ? 'so-orcamento' : 'misto'); }
+    c.servicos.forEach(function (s, k) {
+      var li = el('li'); li.appendChild(el('i', 'num', dois(k + 1)));
+      var x = el('span', 'txt'); x.appendChild(el('span', 'servico', s[0])); if (s[1]) x.appendChild(el('span', 'det', s[1])); if (s[3]) x.appendChild(el('span', 'det varia', s[3])); li.appendChild(x);
+      if (so) li.appendChild(pedir(s));
+      else {
+        if (preco(s).tipo !== 'fixo') x.appendChild(pedir(s));
+        var g = el('span', 'guia'); g.setAttribute('aria-hidden', 'true'); li.appendChild(g); li.appendChild(valor(s));
+      }
+      u.appendChild(li);
+    });
+    return u;
+  }
+  /* Nome gigante: encolhe a letra até caber na largura, para nome curto ou comprido. */
+  function caber(e) { function f() { e.style.fontSize = ''; var r = e.clientWidth / e.scrollWidth; if (r < 1) e.style.fontSize = (parseFloat(getComputedStyle(e).fontSize) * r * .98) + 'px'; } f(); window.addEventListener('resize', f); if (document.fonts && document.fonts.ready) document.fonts.ready.then(f); }
+  /* Bloco fixo do endereço, no fim de todo layout: rótulo, endereço em destaque e botão do trajeto. Sem endereço, não aparece. */
+  function local(alvo, rotulo) { var c = casa(); if (!alvo || !c.endereco || !c.endereco.length) { if (alvo) alvo.hidden = true; return; } alvo.appendChild(el('p', rotulo, 'Onde fica')); alvo.appendChild(el('p', 'end', c.endereco.join(', '))); var a = el('a', 'btn alt', 'Como chegar'); a.href = mapa(c); alvo.appendChild(a); }
+  /* TRAÇOS do ramo: contornos em linha única (caixa 220 x 240) que se desenham quando entram na tela. Vazio = o ramo não usa. Desenhos prontos em assets/tracos/. */
+  var tracos = {
+    folha: 'M58 226 C72 204 86 186 100 170 C58 160 40 122 56 90 C76 48 130 40 176 16 C186 56 194 112 162 146 C144 166 120 176 100 170 C106 148 116 124 126 108 C136 92 148 70 158 48',
+    gota: 'M110 196 C76 196 54 172 54 140 C54 100 92 62 110 14 C128 62 166 100 166 140 C166 172 144 196 110 196 C110 204 112 208 116 210 C156 208 190 214 190 222 C190 232 150 238 108 238 C68 238 32 232 32 222 C32 214 62 209 96 210',
+    pedras: 'M110 176 C158 174 194 184 194 200 C194 218 154 226 108 224 C62 224 28 216 30 198 C32 182 68 176 110 176 C76 176 52 168 54 150 C56 132 82 124 110 124 C90 124 74 116 76 100 C79 83 100 76 118 78 C138 80 150 90 148 102 C146 116 130 124 110 124 C146 124 172 132 170 150 C168 168 144 176 110 176'
+  };
+  /* P.traco('nome') devolve o desenho pronto para pôr na página; a cor é a do texto em volta (currentColor). */
+  function traco(nome) {
+    var d = tracos[nome]; if (!d) return null;
+    if (!document.getElementById('estiloTraco')) { var st = el('style'); st.id = 'estiloTraco'; st.textContent = '.traco{fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;overflow:visible;display:block}.traco path{stroke-dasharray:1;stroke-dashoffset:0}.traco.desenhar path{animation:tracoDesenha 2.8s ease-in-out both}@keyframes tracoDesenha{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}'; document.head.appendChild(st); }
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+    s.setAttribute('viewBox', '0 0 220 240'); s.setAttribute('class', 'traco'); s.setAttribute('aria-hidden', 'true');
+    p.setAttribute('d', d); p.setAttribute('pathLength', '1'); s.appendChild(p);
+    if ('IntersectionObserver' in window) { var o = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { s.classList.add('desenhar'); o.disconnect(); } }); }, { threshold: .4 }); o.observe(s); }
+    return s;
+  }
+  /* ---------- MATERIAL DO CLIENTE (logo, fotos, instagram). Tudo é opcional: sem os campos, nada muda na página. ---------- */
+  function material(c) { return (c.fotos || []).filter(function (f) { return f && f.arq; }).slice(0, 12); }
+  function doCliente(f) { return { src: f.arq, cliente: true, legenda: f.legenda || '' }; }
+  /* banco = fotos de banco dos lugares do layout, na ordem (a 1ª é a do topo). Devolve o que vai em cada lugar e o que sobrou. */
+  function album(c, banco) {
+    var m = material(c);
+    return { temCliente: m.length > 0, lugares: banco.map(function (b, i) { return m[i] ? doCliente(m[i]) : { src: b, cliente: false, legenda: 'Foto ilustrativa' }; }), resto: m.slice(banco.length).map(doCliente) };
+  }
+  /* Põe o item do álbum num <img>. Foto do cliente leva a classe "do-cliente" (cor natural, sem efeito) e, se vertical, "em-pe". */
+  function foto(img, it) {
+    img.alt = it.cliente ? (it.legenda || 'Foto de ' + casa().nome) : '';
+    if (it.cliente) { img.classList.add('do-cliente'); img.addEventListener('load', function () { img.classList.toggle('em-pe', img.naturalHeight > img.naturalWidth); }); }
+    img.src = it.src; return img;
+  }
+  /* Legenda do lugar: texto do cliente, "Foto ilustrativa" no banco, escondida se a foto do cliente não tem legenda. */
+  function legenda(e, it) { e.textContent = it.legenda; e.hidden = !it.legenda; return e; }
+  /* Estilo base das peças novas. Entra no começo do <head> para o CSS do layout mandar. */
+  var comEstilo = false;
+  function estilo() {
+    if (comEstilo) return; comEstilo = true;
+    var st = el('style'); st.textContent = '.logo{display:inline-grid;place-items:center;flex:none;background:#fff;border:1px solid rgba(0,0,0,.4);border-radius:10px;padding:3px;line-height:0}.logo img{display:block;width:auto;height:var(--logo-h,40px);max-width:var(--logo-l,120px);object-fit:contain}.com-logo{display:flex;align-items:center;gap:10px;min-width:0}'
+      + '.galeria ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--g-min,230px)),1fr));gap:var(--g-gap,18px)}.galeria li{min-width:0;margin:0}.galeria figure{margin:0}.galeria img{display:block;width:100%;height:auto;aspect-ratio:var(--g-razao,1/1);object-fit:cover}.galeria figcaption{font-size:13px;line-height:1.3;padding-top:6px;overflow-wrap:anywhere}'
+      + '.galeria li.so-estreito,.galeria.so-estreito{display:none}@media (max-width:760px){.galeria ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.galeria li.so-estreito{display:list-item}.galeria.so-estreito{display:block}}.insta a{display:inline-flex;align-items:center;gap:10px;min-height:48px;max-width:100%;padding:6px 16px 6px 12px;border:2px solid currentColor;border-radius:10px;text-decoration:none;text-align:left;text-transform:none;letter-spacing:0;line-height:1.2}.insta a:hover b{text-decoration:underline}.insta svg{width:28px;height:28px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.insta a>span{display:flex;flex-direction:column;min-width:0;font-size:14px;overflow-wrap:anywhere}.insta b{font-family:inherit;font-weight:700;font-size:15px}'
+      + '.pedir{display:inline-flex;align-items:center;align-self:flex-start;min-height:44px;font-family:inherit;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}.linhas li>span>.pedir{display:flex;width:max-content;margin:-4px 0 -10px}.precos .txt>.pedir{margin:-4px 0 -12px}'
+      + '.precos li .valor.var,.linhas li>.valor.var{margin-left:auto;white-space:normal;text-align:right;line-height:1.15}.valor .pre,.valor .num-v{white-space:nowrap}.valor .pre{font-size:max(12px,.6em);font-weight:700}'
+      + '.precos.misto .txt,.precos.so-orcamento .txt{min-width:0}.precos.so-orcamento .txt{flex:1}.precos.so-orcamento li{align-items:center}.precos.so-orcamento .num{align-self:center}.precos li>.pedir{flex:none;align-self:center;margin-left:auto}.aviso-preco{font-size:14px;margin:16px 0 0}'
+      + '@media (max-width:760px){.valor.var .pre,.valor.var .num-v{display:block}.precos.misto .guia{display:none}.precos.misto .txt{flex:1}}'
+      + '@media (max-width:480px){.precos.so-orcamento li{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:0}.precos.so-orcamento li>.pedir{grid-column:2;justify-self:start;margin:-4px 0 -12px}}'
+      + '@media (max-width:360px){.valor.orcamento .pre{white-space:normal;max-width:6.5em;margin-left:auto}.topo .marca.com-logo{font-size:13px;--logo-h:32px;gap:8px}}';
+    document.head.insertBefore(st, document.head.firstChild);
+  }
+  /* Logo numa plaquinha branca (funciona em qualquer paleta, com logo de fundo branco ou transparente). null sem logo. */
+  function logo(cls) { var c = casa(); if (!c.logo) return null; estilo(); var s = el('span', 'logo' + (cls ? ' ' + cls : '')), i = new Image(); i.src = c.logo; i.alt = ''; s.appendChild(i); return s; }
+  /* Logo no cabeçalho, ao lado do nome que já está em "alvo". */
+  function marcaLogo(alvo) { var l = logo(); if (!l) return; alvo.classList.add('com-logo'); var t = el('span', null, alvo.textContent); alvo.textContent = ''; alvo.appendChild(l); alvo.appendChild(t); }
+  /* Ícone genérico, desenhado aqui: "@" num quadrado de cantos arredondados. Não é o logotipo do Instagram; vai sempre com a palavra. */
+  function icone() {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false');
+    var r = document.createElementNS(ns, 'rect'); [['x', 1], ['y', 1], ['width', 22], ['height', 22], ['rx', 6]].forEach(function (a) { r.setAttribute(a[0], a[1]); }); s.appendChild(r);
+    var p = document.createElementNS(ns, 'path'); p.setAttribute('d', 'M14.8 12a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 0 1 5.6 0v1.2c0 2.3 3.4 2.1 3.4-1.2a6.2 6.2 0 1 0-3 5.3'); s.appendChild(p);
+    return s;
+  }
+  /* Botão do Instagram: ícone + "Instagram" + "@usuario". null sem instagram ou com usuário inválido. */
+  function instagram(cls) {
+    var c = casa(), u = String(c.instagram || '').replace(/^@/, ''); if (!/^[A-Za-z0-9._]{1,30}$/.test(u)) return null; estilo();
+    var p = el('p', 'insta' + (cls ? ' ' + cls : '')), a = el('a'), x = el('span');
+    a.href = 'https://www.instagram.com/' + u + '/'; a.setAttribute('aria-label', 'Instagram de ' + c.nome + ': @' + u);
+    a.appendChild(icone()); x.appendChild(el('b', null, 'Instagram')); x.appendChild(document.createTextNode(' ')); x.appendChild(el('span', null, '@' + u)); a.appendChild(x); p.appendChild(a); return p;
+  }
+  /* Instagram no rodapé e, quando há foto do cliente, aviso certo sobre quais fotos são de banco. */
+  function rodape(alvo) {
+    var c = casa();
+    if (material(c).length) alvo.textContent = 'Modelo de exemplo do Pertinho. Nomes, preços, horários e endereços são fictícios. As fotos marcadas como “Foto ilustrativa” são de banco de imagens.';
+    var i = instagram(); if (i) alvo.appendChild(i);
+  }
+  /* Bloco "Fotos" antes de "antesDe", só se houver o que mostrar. "estreito" = fotos que o layout esconde na tela estreita e por isso aparecem aqui só nela. */
+  function galeria(antesDe, resto, estreito) {
+    var itens = (estreito || []).map(function (i) { return [i, 'so-estreito']; }).concat(resto.map(function (i) { return [i, '']; }));
+    if (!itens.length) return null; estilo();
+    var s = el('section', 'galeria' + (resto.length ? '' : ' so-estreito')), u = el('ul'); s.id = 'fotos'; s.appendChild(el('h2', null, 'Fotos'));
+    itens.forEach(function (x) { var li = el('li', x[1]), f = el('figure'), i = new Image(); i.loading = 'lazy'; foto(i, x[0]); f.appendChild(i); if (x[0].legenda) f.appendChild(el('figcaption', null, x[0].legenda)); li.appendChild(f); u.appendChild(li); });
+    s.appendChild(u); antesDe.parentNode.insertBefore(s, antesDe); return s;
+  }
+  function dois(n) { return ('0' + n).slice(-2); }
+  window.addEventListener('hashchange', function () { if (casas[partes()[0]]) location.reload(); });
+  /* Link para fora: dentro da moldura da apresentação, um link comum tentaria abrir o outro site dentro da moldura e seria barrado. Então o clique é repassado à página de cima, que abre o link; no site do cliente, abre em nova aba. */
+  window.addEventListener('load', function () { [].forEach.call(document.querySelectorAll('a[href^="http"]'), function (l) {
+    if (window.parent !== window) l.addEventListener('click', function (ev) { ev.preventDefault(); window.parent.postMessage({ pertinhoAbrir: l.href }, '*'); });
+    else { l.target = '_blank'; l.rel = 'noopener'; }
+  }); });
+  document.addEventListener('click', function (ev) {
+    var l = ev.target.closest && ev.target.closest('a[href^="#"]'); if (!l) return; ev.preventDefault();
+    var id = l.getAttribute('href').slice(1), alvo = id && document.getElementById(id);
+    if (alvo) alvo.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); else window.scrollTo(0, 0);
+  });
+  return { ramo: ramo, layouts: layouts, notaZap: notaZap, casas: casas, casa: casa, el: el, mapa: mapa, blocos: blocos, linhas: linhas, precos: precos, dois: dois, caber: caber, paletas: paletas, pintar: pintar, local: local, preco: preco, soOrcamento: soOrcamento, temVariavel: temVariavel, t: t, valor: valor, pedir: pedir, notaPrecos: notaPrecos, material: material, album: album, foto: foto, legenda: legenda, estilo: estilo, logo: logo, marcaLogo: marcaLogo, instagram: instagram, rodape: rodape, galeria: galeria, tracos: tracos, traco: traco };
+})();
